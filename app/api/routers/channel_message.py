@@ -49,3 +49,33 @@ def record_channel_delivery(
         channel=payload.channel,
         delivery_status=payload.delivery_status,
     )
+
+
+@router.delete(
+    "/clear",
+    status_code=status.HTTP_200_OK,
+)
+def clear_channel_conversation(
+    channel: str,
+    channel_chat_id: str,
+    service: ConversationService = Depends(
+        get_conversation_service
+    ),
+):
+    deleted = service.clear_channel_conversation(
+        channel=channel,
+        channel_chat_id=channel_chat_id,
+    )
+
+    if not deleted:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Channel conversation not found.",
+        )
+
+    return {
+        "success": True,
+        "message": "Conversation deleted successfully.",
+        "channel": channel,
+        "channel_chat_id": channel_chat_id,
+    }

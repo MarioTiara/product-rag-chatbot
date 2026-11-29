@@ -184,3 +184,58 @@ class ProductApiClient:
 
         retry_response.raise_for_status()
         return retry_response.json()
+
+    
+    async def delete(
+        self,
+        path: str,
+        params: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        token = await self._get_token()
+
+        logger.info("Sending API request: DELETE %s", path)
+
+        response = await self._client.delete(
+            path,
+            params=params,
+            headers={
+                "Authorization": f"Bearer {token}",
+            },
+        )
+
+        logger.info(
+            "API response: path=%s status=%s",
+            path,
+            response.status_code,
+        )
+
+        if response.status_code != 401:
+            response.raise_for_status()
+            return response.json()
+
+        logger.warning(
+            "API returned 401; refreshing access token"
+        )
+
+        async with self._token_lock:
+            if self._access_token == token:
+                self._access_token = None
+
+        new_token = await self._get_token()
+
+        retry_response = await self._client.delete(
+            path,
+            params=params,
+            headers={
+                "Authorization": f"Bearer {new_token}",
+            },
+        )
+
+        logger.info(
+            "API retry response: path=%s status=%s",
+            path,
+            retry_response.status_code,
+        )
+
+        retry_response.raise_for_status()
+        return retry_response.json()
