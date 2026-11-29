@@ -52,6 +52,53 @@ async def help_command(
         "- How many ASUS laptops are in stock?"
     )
 
+async def clear_conversation(
+    update: Update,
+    context: ContextTypes.DEFAULT_TYPE,
+) -> None:
+    message = update.message
+
+    if message is None:
+        return
+
+    chat = update.effective_chat
+
+    if chat is None:
+        return
+
+    api_client: ProductApiClient = context.application.bot_data["api"]
+
+    try:
+        await message.reply_text(
+            "Clearing your conversation..."
+        )
+
+        await api_client.delete(
+            "/channel-messages/clear",
+            params={
+                "channel": TELEGRAM_CHANNEL,
+                "channel_chat_id": str(chat.id),
+            },
+        )
+
+        await message.reply_text(
+            "Your conversation has been cleared successfully! "
+            "Let's start a new conversation."
+        )
+
+    except Exception as exc:
+        # Handle conversation not found separately if API client
+        # exposes the HTTP status code through its exception.
+        logger.exception(
+            "Failed to clear Telegram conversation: chat_id=%s",
+            chat.id,
+        )
+
+        await message.reply_text(
+            "Sorry, I couldn't clear your conversation. "
+            "Please try again later."
+        )
+        
 
 async def handle_message(
     update: Update,
@@ -164,6 +211,7 @@ async def error_handler(
 def register_handlers(application: Application) -> None:
     application.add_handler(CommandHandler("start", start))
     application.add_handler(CommandHandler("help", help_command))
+    application.add_handler(CommandHandler("clear", clear_conversation))
 
     application.add_handler(
         MessageHandler(

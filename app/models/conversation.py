@@ -11,7 +11,7 @@ class Conversation(BaseModel):
 
     conversation_id: str = Field(alias="id")
     title:str | None= None 
-    created_at: str
+    created_at: str 
     updated_at: str
 
 

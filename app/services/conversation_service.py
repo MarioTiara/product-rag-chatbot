@@ -255,6 +255,28 @@ class ConversationService:
     # Public history API
     # =========================================================
 
+    
+    def clear_channel_conversation(
+        self,
+        *,
+        channel: str,
+        channel_chat_id: str,
+    ) -> bool:
+        channel_conversation = (
+            self.conversations.get_channel_conversation(
+                channel=channel,
+                channel_chat_id=channel_chat_id,
+                channel_thread_id="",
+            )
+        )
+
+        if not channel_conversation:
+            return False
+
+        conversation_id = channel_conversation["conversation_id"]
+
+        return self.conversations.delete_conversation(conversation_id)
+    
     def get_conversation_history(
         self,
         *,

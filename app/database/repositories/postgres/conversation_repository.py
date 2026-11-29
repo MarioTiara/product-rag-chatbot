@@ -400,6 +400,53 @@ class ConversationRepository:
             ).fetchone()
 
         return row
+    
+    def delete_conversation(
+        self,
+        conversation_id: str,
+    ) -> bool:
+        with self.database.connect() as connection:
+            # Delete channel messages associated with the conversation
+            connection.execute(
+                """
+                DELETE FROM channel_messages
+                WHERE channel_conversation_id IN (
+                    SELECT id
+                    FROM channel_conversations
+                    WHERE conversation_id = %s
+                )
+                """,
+                (conversation_id,),
+            )
+
+            # Delete channel conversations
+            connection.execute(
+                """
+                DELETE FROM channel_conversations
+                WHERE conversation_id = %s
+                """,
+                (conversation_id,),
+            )
+
+            # Delete conversation messages
+            connection.execute(
+                """
+                DELETE FROM conversation_messages
+                WHERE conversation_id = %s
+                """,
+                (conversation_id,),
+            )
+
+            # Delete the conversation itself
+            cursor = connection.execute(
+                """
+                DELETE FROM conversations
+                WHERE id = %s
+                """,
+                (conversation_id,),
+            )
+
+        return cursor.rowcount > 0
 
     def update_delivery_status(
         self,
