@@ -16,8 +16,10 @@ from app.agents.utils.message_mapper import MessageMapper
 from app.core.configs import config
 from app.database.connection import DatabaseConnection
 from app.database.repositories.postgres.product_repository import ProductRepository
+from app.database.repositories.postgres.user_repository import UserRepository
 from app.models.user import User
-from app.services.authentication_service import AuthenticationService
+from app.modules.identity.infrastructure.dependencies import get_user_repository
+from app.modules.identity.application.services.authentication_service import AuthenticationService
 from app.services.conversation_service import ConversationService
 from app.services.product_service import ProductService
 from app.utils.security import decode_access_token
@@ -140,8 +142,9 @@ def get_chatbot_orchestrator() -> ChatbotOrchestrator:
     )
 
 
-@lru_cache(maxsize=1)
-def get_authentication_service() -> AuthenticationService:
-    """Create and cache the authentication service."""
-
-    return AuthenticationService()
+def get_authentication_service(
+    user_repository: UserRepository = Depends(get_user_repository),
+) -> AuthenticationService:
+    return AuthenticationService(
+        user_repository=user_repository,
+    )

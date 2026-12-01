@@ -3,11 +3,13 @@ from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import BaseModel
 
 from app.api.dependencies import get_authentication_service
-from app.services.authentication_service import (
-    AuthenticationError,
-    AuthenticationService,
-)
+# from app.services.authentication_service import (
+#     AuthenticationError,
+#     AuthenticationService,
+# )
 
+
+from app.modules.identity.application.services.authentication_service import AuthenticationService, AuthenticationError
 
 router = APIRouter(
     prefix="/auth",
@@ -21,14 +23,14 @@ class TokenResponse(BaseModel):
 
 
 @router.post("/login", response_model=TokenResponse)
-def login(
+async def login(
     form: OAuth2PasswordRequestForm = Depends(),
     service: AuthenticationService = Depends(
         get_authentication_service
     ),
 ) -> TokenResponse:
     try:
-        _, access_token = service.login(
+        _, access_token = await service.login(
             email=form.username,
             password=form.password,
         )
