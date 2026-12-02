@@ -8,6 +8,9 @@ from app.modules.identity.application.dtos.channel_identity_dtos import (
     LinkChannelIdentityInput,
     ResolveChannelIdentityInput,
 )
+from app.modules.identity.application.dtos.password_dtos import (
+    ChangePasswordInput,
+)
 from app.modules.identity.application.dtos.user_dtos import (
     CreateUserInput,
     UpdateUserInput,
@@ -17,6 +20,7 @@ from app.modules.identity.application.dtos.user_dtos import (
 __all__ = [
     "AuthenticateUserInput",
     "AuthenticatedUserDTO",
+    "ChangePasswordInput",
     "ChannelIdentityDTO",
     "CreateUserInput",
     "LinkChannelIdentityInput",

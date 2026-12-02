@@ -1,6 +1,9 @@
 from app.modules.identity.application.use_cases.authenticate_user import (
     AuthenticateUserUseCase,
 )
+from app.modules.identity.application.use_cases.change_password import (
+    ChangePasswordUseCase,
+)
 from app.modules.identity.application.use_cases.delete_user import (
     DeleteUserUseCase,
 )
@@ -25,6 +28,7 @@ from app.modules.identity.application.use_cases.update_user import (
 
 __all__ = [
     "AuthenticateUserUseCase",
+    "ChangePasswordUseCase",
     "DeleteUserUseCase",
     "GetUserByEmailUseCase",
     "GetUserByIdUseCase",

@@ -3,6 +3,7 @@ from __future__ import annotations
 from app.modules.identity.application.dtos import (
     AuthenticatedUserDTO,
     AuthenticateUserInput,
+    ChangePasswordInput,
     ChannelIdentityDTO,
     LinkChannelIdentityInput,
     RegisterUserInput,
@@ -54,6 +55,12 @@ class IdentityFacade:
 
     async def verify_token(self, token: str) -> UserDTO:
         return await self._auth.verify_token_and_get_user(token)
+
+    async def change_password(
+        self,
+        command: ChangePasswordInput,
+    ) -> UserDTO:
+        return await self._auth.change_password(command)
 
     async def get_user_by_id(self, user_id: str) -> UserDTO | None:
         return await self._users.get_user(user_id)

@@ -15,3 +15,7 @@ class InvalidTokenError(AuthenticationError):
 
 class InvalidPasswordError(ValueError):
     """Raised when a plaintext password fails application password policy."""
+
+
+class InvalidCurrentPasswordError(ValueError):
+    """Raised when the supplied current password does not match the stored one."""

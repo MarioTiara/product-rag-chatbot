@@ -5,6 +5,9 @@ from app.modules.identity.application.dtos.auth_dtos import (
     AuthenticateUserInput,
     RegisterUserInput,
 )
+from app.modules.identity.application.dtos.password_dtos import (
+    ChangePasswordInput,
+)
 from app.modules.identity.application.dtos.user_dtos import UserDTO
 from app.modules.identity.application.exceptions import (
     AuthenticationError,
@@ -19,6 +22,9 @@ from app.modules.identity.application.ports.unit_of_work import (
 )
 from app.modules.identity.application.use_cases.authenticate_user import (
     AuthenticateUserUseCase,
+)
+from app.modules.identity.application.use_cases.change_password import (
+    ChangePasswordUseCase,
 )
 from app.modules.identity.application.use_cases.get_user_by_id import (
     GetUserByIdUseCase,
@@ -44,6 +50,9 @@ class AuthenticationService:
         self._register_use_case = RegisterUserUseCase(uow, password_hasher)
         self._authenticate_use_case = AuthenticateUserUseCase(
             uow, password_hasher, token_service
+        )
+        self._change_password_use_case = ChangePasswordUseCase(
+            uow, password_hasher
         )
         self._get_user_by_id_use_case = GetUserByIdUseCase(uow)
 
@@ -106,3 +115,9 @@ class AuthenticationService:
 
     async def get_user_by_id(self, user_id: str) -> UserDTO | None:
         return await self._get_user_by_id_use_case.execute(user_id)
+
+    async def change_password(
+        self,
+        command: ChangePasswordInput,
+    ) -> UserDTO:
+        return await self._change_password_use_case.execute(command)

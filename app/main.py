@@ -4,7 +4,6 @@ import logging
 from fastapi import FastAPI
 
 from app.api.routers import (
-    auth,
     channel_message,
     chat,
     health,
@@ -15,6 +14,7 @@ from app.core.observability.logging_config import setup_logging
 from app.core.observability.middleware import (
     register_observability_middleware,
 )
+from app.modules.identity.api import auth_router, users_router
 
 
 settings = get_settings()
@@ -47,5 +47,6 @@ register_observability_middleware(app)
 app.include_router(health.router)
 app.include_router(chat.router)
 app.include_router(products.router)
-app.include_router(auth.router)
+app.include_router(auth_router)
+app.include_router(users_router)
 app.include_router(channel_message.router)
